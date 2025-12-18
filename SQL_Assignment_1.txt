@@ -1,0 +1,10 @@
+Assignment 1: Analyze a given business scenario and create an ER diagram that includes entities, relationships, attributes, and cardinality. Ensure that the diagram reflects proper normalization up to the third normal form.
+
+
+Customer (1) ──────< places >────── (N) Order
+   |
+   |
+   | Order (1) ──────< contains >────── (N) Order_Details ────── (N) Product
+   |
+   |
+Order (1) ──────< paid_by >────── (1) Payment

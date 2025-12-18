@@ -1,0 +1,63 @@
+Assignment 5: Demonstrate the creation of an index on a table and discuss how it improves query performance. Use a DROP INDEX statement to remove the index and analyze the impact on query execution.
+
+==> An index is a database structure that speeds up data retrieval from a table, similar to an index in a book. Instead of scanning every row, the database uses the index to directly locate matching records.
+
+
+mysql> CREATE TABLE Student (
+    ->     student_id INT PRIMARY KEY,
+    ->     student_name VARCHAR(50),
+    ->     course VARCHAR(30),
+    ->     marks INT
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> INSERT INTO Student VALUES
+    -> (1, 'Amit', 'CSE', 85),
+    -> (2, 'Rina', 'ECE', 78),
+    -> (3, 'Suman', 'CSE', 90),
+    -> (4, 'Neha', 'ME', 72),
+    -> (5, 'Rahul', 'CSE', 88);
+Query OK, 5 rows affected (0.01 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+mysql> EXPLAIN SELECT * FROM Student WHERE course = 'CSE';
++----+-------------+---------+------------+------+---------------+------+---------+------+------+----------+-------------+
+| id | select_type | table   | partitions | type | possible_keys | key  | key_len | ref  | rows | filtered | Extra       |
++----+-------------+---------+------------+------+---------------+------+---------+------+------+----------+-------------+
+|  1 | SIMPLE      | Student | NULL       | ALL  | NULL          | NULL | NULL    | NULL |    5 |    20.00 | Using where |
++----+-------------+---------+------------+------+---------------+------+---------+------+------+----------+-------------+
+1 row in set, 1 warning (0.01 sec)
+
+mysql> CREATE INDEX idx_course ON Student(course);
+Query OK, 0 rows affected (0.05 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> SELECT * FROM Student WHERE course = 'CSE';
++------------+--------------+--------+-------+
+| student_id | student_name | course | marks |
++------------+--------------+--------+-------+
+|          1 | Amit         | CSE    |    85 |
+|          3 | Suman        | CSE    |    90 |
+|          5 | Rahul        | CSE    |    88 |
++------------+--------------+--------+-------+
+3 rows in set (0.00 sec)
+
+mysql> EXPLAIN SELECT * FROM Student WHERE course = 'CSE';
++----+-------------+---------+------------+------+---------------+------------+---------+-------+------+----------+-------+
+| id | select_type | table   | partitions | type | possible_keys | key        | key_len | ref   | rows | filtered | Extra |
++----+-------------+---------+------------+------+---------------+------------+---------+-------+------+----------+-------+
+|  1 | SIMPLE      | Student | NULL       | ref  | idx_course    | idx_course | 123     | const |    3 |   100.00 | NULL  |
++----+-------------+---------+------------+------+---------------+------------+---------+-------+------+----------+-------+
+1 row in set, 1 warning (0.00 sec)
+
+mysql> DROP INDEX idx_course ON Student;
+Query OK, 0 rows affected (0.02 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> EXPLAIN SELECT * FROM Student WHERE course = 'CSE';
++----+-------------+---------+------------+------+---------------+------+---------+------+------+----------+-------------+
+| id | select_type | table   | partitions | type | possible_keys | key  | key_len | ref  | rows | filtered | Extra       |
++----+-------------+---------+------------+------+---------------+------+---------+------+------+----------+-------------+
+|  1 | SIMPLE      | Student | NULL       | ALL  | NULL          | NULL | NULL    | NULL |    5 |    20.00 | Using where |
++----+-------------+---------+------------+------+---------------+------+---------+------+------+----------+-------------+
+1 row in set, 1 warning (0.00 sec)

@@ -1,0 +1,72 @@
+Assignment 4: Write SQL statements to CREATE a new database and tables that reflect the library schema you designed earlier. Use ALTER statements to modify the table structures and DROP statements to remove a redundant table.
+
+mysql> CREATE DATABASE LibraryDB;
+Query OK, 1 row affected (0.01 sec)
+
+mysql> USE LibraryDB;
+Database changed
+mysql> CREATE TABLE Book (
+    ->     book_id INT PRIMARY KEY,
+    ->     title VARCHAR(100) NOT NULL,
+    ->     author VARCHAR(50),
+    ->     publisher VARCHAR(50),
+    ->     price DECIMAL(6,2),
+    ->     available_copies INT CHECK (available_copies >= 0)
+    -> );
+Query OK, 0 rows affected (0.04 sec)
+
+mysql> CREATE TABLE Member (
+    ->     member_id INT PRIMARY KEY,
+    ->     member_name VARCHAR(50) NOT NULL,
+    ->     email VARCHAR(100) UNIQUE,
+    ->     phone VARCHAR(15)
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> CREATE TABLE Issue (
+    ->     issue_id INT PRIMARY KEY,
+    ->     book_id INT,
+    ->     member_id INT,
+    ->     issue_date DATE,
+    ->     return_date DATE,
+    ->     FOREIGN KEY (book_id) REFERENCES Book(book_id),
+    ->     FOREIGN KEY (member_id) REFERENCES Member(member_id)
+    -> );
+Query OK, 0 rows affected (0.06 sec)
+
+mysql> ALTER TABLE Book
+    -> ADD category VARCHAR(30);
+Query OK, 0 rows affected (0.09 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE Member MODIFY phone VARCHAR(20);
+Query OK, 0 rows affected (0.03 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE Member MODIFY member_name VARCHAR(50) NOT NULL;
+Query OK, 0 rows affected (0.03 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> CREATE TABLE TempBook (
+    ->     temp_id INT,
+    ->     temp_title VARCHAR(50)
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> select * from TempBook;
+Empty set (0.00 sec)
+
+mysql> desc tempBook;
++------------+-------------+------+-----+---------+-------+
+| Field      | Type        | Null | Key | Default | Extra |
++------------+-------------+------+-----+---------+-------+
+| temp_id    | int         | YES  |     | NULL    |       |
+| temp_title | varchar(50) | YES  |     | NULL    |       |
++------------+-------------+------+-----+---------+-------+
+2 rows in set (0.00 sec)
+
+mysql> DROP TABLE TempBook;
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> select * from TempBook;
+ERROR 1146 (42S02): Table 'librarydb.tempbook' doesn't exist

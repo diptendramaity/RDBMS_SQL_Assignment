@@ -1,0 +1,152 @@
+Assignment 2: Design a database schema for a library system, including tables, fields, and constraints like NOT NULL, UNIQUE, and CHECK. Include primary and foreign keys to establish relationships between tables.
+
+mysql> CREATE TABLE Member(
+    ->      Mid int PRIMARY KEY,
+    ->      Mname varchar(50) NOT NULL,
+    ->      Memail varchar(100) UNIQUE,
+    ->      Mphone varchar(15) UNIQUE NOT NULL,
+    ->      Membership_date DATE NOT NULL,
+    ->      status varchar(10) CHECK (status IN ('Active','Inactive'))
+    ->      );
+Query OK, 0 rows affected (0.06 sec)
+
+mysql> desc Member;
++-----------------+--------------+------+-----+---------+-------+
+| Field           | Type         | Null | Key | Default | Extra |
++-----------------+--------------+------+-----+---------+-------+
+| Mid             | int          | NO   | PRI | NULL    |       |
+| Mname           | varchar(50)  | NO   |     | NULL    |       |
+| Memail          | varchar(100) | YES  | UNI | NULL    |       |
+| Mphone          | varchar(15)  | NO   | UNI | NULL    |       |
+| Membership_date | date         | NO   |     | NULL    |       |
+| status          | varchar(10)  | YES  |     | NULL    |       |
++-----------------+--------------+------+-----+---------+-------+
+6 rows in set (0.03 sec)
+
+mysql> CREATE TABLE Publisher(
+    -> Pid int PRIMARY KEY,
+    -> Pname varchar(100) NOT NULL UNIQUE,
+    -> Paddress varchar(150)
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> desc Publisher;
++----------+--------------+------+-----+---------+-------+
+| Field    | Type         | Null | Key | Default | Extra |
++----------+--------------+------+-----+---------+-------+
+| Pid      | int          | NO   | PRI | NULL    |       |
+| Pname    | varchar(100) | NO   | UNI | NULL    |       |
+| Paddress | varchar(150) | YES  |     | NULL    |       |
++----------+--------------+------+-----+---------+-------+
+3 rows in set (0.00 sec)
+
+mysql> CREATE TABLE Author(
+    -> Aid int PRIMARY KEY,
+    -> Aname varchar(100) NOT NULL
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> desc author;
++-------+--------------+------+-----+---------+-------+
+| Field | Type         | Null | Key | Default | Extra |
++-------+--------------+------+-----+---------+-------+
+| Aid   | int          | NO   | PRI | NULL    |       |
+| Aname | varchar(100) | NO   |     | NULL    |       |
++-------+--------------+------+-----+---------+-------+
+2 rows in set (0.00 sec)
+
+mysql> CREATE TABLE Book (
+    ->     Bid INT PRIMARY KEY,
+    ->     Title VARCHAR(150) NOT NULL,
+    ->     ISBN VARCHAR(20) UNIQUE NOT NULL,
+    ->     Pid INT NOT NULL,
+    ->     Price DECIMAL(8,2) CHECK (Price > 0),
+    ->     Category VARCHAR(50),
+    ->     FOREIGN KEY (Pid) REFERENCES Publisher(Pid)
+    ->     );
+Query OK, 0 rows affected (0.04 sec)
+
+mysql>    desc book;
++----------+--------------+------+-----+---------+-------+
+| Field    | Type         | Null | Key | Default | Extra |
++----------+--------------+------+-----+---------+-------+
+| Bid      | int          | NO   | PRI | NULL    |       |
+| Title    | varchar(150) | NO   |     | NULL    |       |
+| ISBN     | varchar(20)  | NO   | UNI | NULL    |       |
+| Pid      | int          | NO   | MUL | NULL    |       |
+| Price    | decimal(8,2) | YES  |     | NULL    |       |
+| Category | varchar(50)  | YES  |     | NULL    |       |
++----------+--------------+------+-----+---------+-------+
+6 rows in set (0.00 sec)
+
+mysql> CREATE TABLE Book_Author (
+    -> Bid INT,
+    -> Aid INT,
+    -> PRIMARY KEY (Bid, Aid),
+    -> FOREIGN KEY (Bid) REFERENCES Book(Bid),
+    -> FOREIGN KEY (Aid) REFERENCES Author(Aid)
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> desc book_author;
++-------+------+------+-----+---------+-------+
+| Field | Type | Null | Key | Default | Extra |
++-------+------+------+-----+---------+-------+
+| Bid   | int  | NO   | PRI | NULL    |       |
+| Aid   | int  | NO   | PRI | NULL    |       |
++-------+------+------+-----+---------+-------+
+2 rows in set (0.00 sec)
+
+mysql> CREATE TABLE Loan (
+    -> Lid INT PRIMARY KEY,
+    -> Mid INT NOT NULL,
+    -> Bid INT NOT NULL,
+    -> Issue_Date DATE NOT NULL,
+    -> Due_Date DATE NOT NULL,
+    -> Return_Date DATE,
+    -> CHECK (Due_Date > Issue_Date),
+    -> FOREIGN KEY (Mid) REFERENCES Member(Mid),
+    -> FOREIGN KEY (Bid) REFERENCES Book(Bid)
+    -> );
+Query OK, 0 rows affected (0.04 sec)
+
+mysql> desc loan;
++-------------+------+------+-----+---------+-------+
+| Field       | Type | Null | Key | Default | Extra |
++-------------+------+------+-----+---------+-------+
+| Lid         | int  | NO   | PRI | NULL    |       |
+| Mid         | int  | NO   | MUL | NULL    |       |
+| Bid         | int  | NO   | MUL | NULL    |       |
+| Issue_Date  | date | NO   |     | NULL    |       |
+| Due_Date    | date | NO   |     | NULL    |       |
+| Return_Date | date | YES  |     | NULL    |       |
++-------------+------+------+-----+---------+-------+
+6 rows in set (0.00 sec)
+
+mysql> CREATE TABLE Fine (
+    -> Fid INT PRIMARY KEY,
+    -> Lid INT UNIQUE,
+    -> Amount DECIMAL(6,2) CHECK (Amount >= 0),
+    -> Paid_Status VARCHAR(10) CHECK (Paid_Status IN ('Paid', 'Unpaid')),
+    -> FOREIGN KEY (Lid) REFERENCES Loan(Lid)
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+mysql> desc fine;
++-------------+--------------+------+-----+---------+-------+
+| Field       | Type         | Null | Key | Default | Extra |
++-------------+--------------+------+-----+---------+-------+
+| Fid         | int          | NO   | PRI | NULL    |       |
+| Lid         | int          | YES  | UNI | NULL    |       |
+| Amount      | decimal(6,2) | YES  |     | NULL    |       |
+| Paid_Status | varchar(10)  | YES  |     | NULL    |       |
++-------------+--------------+------+-----+---------+-------+
+4 rows in set (0.00 sec)
+
+======================================================================================
+Relationship	Type
+Member → Loan	One-to-Many
+Book → Loan	One-to-Many
+Book → Author	Many-to-Many
+Publisher → Book	One-to-Many
+Loan → Fine	One-to-One
+

@@ -1,0 +1,28 @@
+Assignment 6: Create a new database user with specific privileges using the CREATE USER and GRANT commands. Then, write a script to REVOKE certain privileges and DROP the user.
+
+
+mysql> CREATE USER 'library_user'@'localhost' IDENTIFIED BY 'Lib@123';
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> GRANT SELECT, INSERT ON LibraryDB.* TO 'library_user'@'localhost';
+Query OK, 0 rows affected (0.01 sec)
+
+mysql> SHOW GRANTS FOR 'library_user'@'localhost';
++---------------------------------------------------------------------+
+| Grants for library_user@localhost                                   |
++---------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `library_user`@`localhost`                    |
+| GRANT SELECT, INSERT ON `librarydb`.* TO `library_user`@`localhost` |
++---------------------------------------------------------------------+
+2 rows in set (0.01 sec)
+
+mysql> REVOKE INSERT
+    -> ON LibraryDB.*
+    -> FROM 'library_user'@'localhost';
+Query OK, 0 rows affected (0.01 sec)
+
+mysql> DROP USER 'library_user'@'localhost';
+Query OK, 0 rows affected (0.01 sec)
+
+mysql> FLUSH PRIVILEGES;
+Query OK, 0 rows affected (0.01 sec)
